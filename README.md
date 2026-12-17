@@ -52,10 +52,34 @@ Let's assume that you have all requirements installed correctly.
 
 5. Run `build-qhttp.bat`, wait until `qhttp.dll` generated under `build` directory.
 
-6. Run `build-CGAssiatant.bat`, wait until `CGAssistant.exe` generated under `build` directory.
+6. Run `build-CGAssistant.bat`, wait until `CGAssistant.exe` generated under `build` directory.
 
 7. Run `build-nodegyp.bat`, wait until `node_cga.node` generated under `build/Release` directory.
 
 8. Run `windeploy.bat`
 
 Now you have all compiled binaries copied into `build` directory if no error occured.
+
+## Offline metadata check
+
+From the repository root, run `python3 tools/check_metadata.py` (or
+`py -3 tools/check_metadata.py` on Windows). This optional check uses only the
+Python 3 standard library. It validates the JSON object in `CGANode/package.json`
+and the XML syntax and root elements of the Visual Studio projects/filters and
+Qt UI, resource and translation files. Missing input groups or invalid files
+produce a nonzero exit code. It does not install dependencies, build binaries,
+load the native addon, start the application or connect to any service.
+
+This is a static check, not a replacement for the Windows/x86 build or runtime
+tests. Linux does not provide the MSVC/Windows SDK toolchain required above.
+`CGANode/package.json` currently defines `npm test` as `node cgaapi.js`, but
+`CGANode/cgaapi.js` is absent from this checkout, so the default test fails.
+The metadata check does not validate that entry point or change that result.
+
+Review setup scripts before using them: `init-dep.bat` downloads dependencies,
+`build-nodegyp.bat` installs `nan@latest` and changes dependency state, and the
+GitHub workflows also package and publish releases. They are not offline checks.
+The English README and Windows CI specify Qt 5.15/MSVC 2019; the Chinese build
+requirements still list Qt 5.12/MSVC 2017, and `build-CGAHook.bat` specifies v141
+while CI specifies v142. Resolve these differences for the intended Windows
+target before a full build; the metadata check cannot establish compatibility.

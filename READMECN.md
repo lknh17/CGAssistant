@@ -56,10 +56,29 @@ CGAssistant 是一个免费开源的用于游戏“CrossGate”的自动化程�
 
 5. 运行 `build-qhttp.bat`, 等待 `qhttp.dll` 生成成功后会自动复制到 `build` 目录下。
 
-6. 运行 `build-CGAssiatant.bat`, 等待 `CGAssistant.exe` 生成成功后会自动复制到 `build` 目录下。
+6. 运行 `build-CGAssistant.bat`, 等待 `CGAssistant.exe` 生成成功后会自动复制到 `build` 目录下。
 
 7. 运行 `build-nodegyp.bat`, 等待 `node_cga.node` 生成成功后会自动复制到 `build/Release` 目录下。
 
 8. 运行 `windeploy.bat`
 
 如果没有错误发生，那么所有编译好的二进制文件应该都会在 "build" 目录下。
+
+## 离线元数据检查
+
+在仓库根目录运行 `python3 tools/check_metadata.py`（Windows 可用
+`py -3 tools/check_metadata.py`）。该可选检查仅使用 Python 3 标准库，验证
+`CGANode/package.json` 的 JSON 对象，以及 Visual Studio 项目/过滤器文件、
+Qt 界面、资源和翻译文件的 XML 语法与根元素。缺少输入文件组或文件无效时返回
+非零退出码。它不安装依赖、不构建二进制、不加载原生扩展、不启动应用或连接服务。
+
+这是静态检查，不能替代 Windows/x86 构建或运行时测试。Linux 不提供上述构建
+所需的 MSVC/Windows SDK 工具链。`CGANode/package.json` 当前将 `npm test`
+定义为 `node cgaapi.js`，但本检出中没有 `CGANode/cgaapi.js`，因此默认测试失败。
+元数据检查不验证这个入口，也不改变该结果。
+
+使用前应检查初始化和构建脚本：`init-dep.bat` 会下载依赖，`build-nodegyp.bat`
+会安装 `nan@latest` 并改变依赖状态，GitHub 工作流还包含打包和发布操作，均不属于
+离线检查。英文 README 和 Windows CI 指定 Qt 5.15/MSVC 2019，中文编译需求仍为
+Qt 5.12/MSVC 2017；`build-CGAHook.bat` 指定 v141，而 CI 指定 v142。完整构建前
+需按目标 Windows 环境核对这些差异，元数据检查不能证明工具链兼容性。
